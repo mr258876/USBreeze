@@ -63,6 +63,6 @@ void RGB_Control_Fill_Half_Buffer(int half_idx);
 void RGB_Control_WS2812B_Reset(void);
 
 void RGB_Control_Set_Autonomous_Mode(uint8_t channel, int autonomous_on);
-uint8_t RGB_Control_get_Autonomous_Mode(uint8_t channel);
+uint8_t RGB_Control_Get_Autonomous_Mode(uint8_t channel);
 
 #endif
