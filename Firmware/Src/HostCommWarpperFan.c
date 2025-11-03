@@ -9,6 +9,8 @@
 
 #include "rl_usb.h"
 
+#define UID_BASE_ADDR 0x1FFFF7E8
+
 typedef __packed struct
 {
     uint16_t DeviceFwBcd;
@@ -69,10 +71,14 @@ int32_t Fan_Control_Get_Info_Report(uint8_t *buf)
 {
     FanInfoReport *_buf = (FanInfoReport *)buf;
 
+    _buf->DeviceFwBcd = 0x0000;
+    _buf->DeviceSerial = *((uint32_t *)UID_BASE_ADDR);
     _buf->FanCount = SYSTEM_FAN_COUNT;
+    _buf->FanCapabilities = 1;
     _buf->FanPwmMaxPercent = FAN_PWM_MAX_VALUE;
     _buf->TempSensorCount = SYSTEM_TEMP_SENSOR_COUNT;
     _buf->TempSensorCapabilities = 1;
+    _buf->FanCurvePointsMax = SYSTEM_MAX_CURVE_POINTS;
 
     return sizeof(FanInfoReport);
 }
