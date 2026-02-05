@@ -453,6 +453,11 @@
               <FileType>1</FileType>
               <FilePath>.\Src\ParamStorageWarpperFan.c</FilePath>
             </File>
+            <File>
+              <FileName>RGBEffects.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Src\RGBEffects.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

@@ -17,7 +17,7 @@ A STM32F103-based USB PWM fan controller for PCs with RGB/ARGB lighting support 
 - The **USBreeze board**
 - Any **STM32F103 (C6T6 or above)** dev board
 
-~~Please refer [Hardware Readme](Hardware/README.md) for pinouts and more info.~~ TODO
+Please refer [Hardware Readme](Hardware/README.md) for pinouts and more info.
 
 ## Firmware
 - **Toolchain/IDE**: Keil MDK-ARM v5.30.0.0
@@ -42,9 +42,9 @@ Control lighting from **Settings -> Personalization -> Dynamic lighting** (effec
 
 #### Basic Controls
 
-Conrtolling using [FanControl](https://github.com/Rem0o/FanControl.Releases) is recommended.
+Conrtols using [FanControl](https://github.com/Rem0o/FanControl.Releases) is recommended.
 
-Install both FanControl and [FanControl.USBreeze](https://github.com/mr258876/FanControl.USBreeze) plugin, and good to go!
+Install both FanControl and [FanControl.USBreeze](https://github.com/mr258876/FanControl.USBreeze) plugin, and you're good to go!
 
 #### Offline Fan Curve Configurations
 
