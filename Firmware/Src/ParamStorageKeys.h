@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2025 mr258876
+ * SPDX-License-Identifier: MIT
+ */
+
 #ifndef _PARAM_STORAGE_KEYS_H_
 #define _PARAM_STORAGE_KEYS_H_
 

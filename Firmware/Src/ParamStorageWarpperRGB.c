@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2025 mr258876
+ * SPDX-License-Identifier: MIT
+ */
+
 #include "ParamStorage.h"
 #include "ParamStorageKeys.h"
 #include "ParamStorageWarpper.h"
