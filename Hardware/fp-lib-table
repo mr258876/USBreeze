@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ProPrj_USBreeze_2026-02-05")(type "KiCad")(uri "$(KIPRJMOD)/ProPrj_USBreeze_2026-02-05.pretty")(options "")(descr ""))
+)
