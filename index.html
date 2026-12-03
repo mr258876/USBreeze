@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="读取 USBreeze 风扇状态并设置离线调速曲线。">
+  <title>USBreeze · 风扇设置</title>
+  <link rel="stylesheet" href="./assets/configurator.css">
+  <script src="./assets/configurator.js" type="module"></script>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <div class="brand">
+        <span class="brand-icon"><span class="icon" aria-hidden="true">&#xf168;</span></span>
+        <span>USBreeze</span>
+      </div>
+      <div class="connection-actions">
+        <span class="connection-chip" id="connection-state" data-state="demo" role="status">演示模式</span>
+        <button class="button filled" id="connect" type="button">
+          <span class="icon" id="connect-icon" aria-hidden="true">&#xe1e0;</span>
+          <span id="connect-label">连接设备</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="page-heading">
+      <h1>风扇设置</h1>
+      <p>查看转速和温度，配置设备离线运行时的调速曲线。</p>
+      <button class="button tonal" type="button" id="demo" hidden>
+        <span class="icon" aria-hidden="true">&#xe1c4;</span>进入演示
+      </button>
+    </div>
+
+    <div class="notice" id="notice" hidden>
+      <span class="icon" aria-hidden="true">&#xf8b6;</span>
+      <p id="notice-text" role="status"></p>
+      <button class="icon-button" type="button" id="dismiss-notice" aria-label="关闭提示">
+        <span class="icon" aria-hidden="true">&#xe5cd;</span>
+      </button>
+    </div>
+
+    <dl class="metrics" aria-label="设备状态">
+      <div class="metric temperature-metric">
+        <span class="metric-icon" aria-hidden="true"><span class="icon">&#xe1ff;</span></span>
+        <dt>芯片温度</dt>
+        <dd><span id="temperature">—</span><span class="metric-unit">°C</span></dd>
+      </div>
+      <div class="metric">
+        <span class="metric-icon" aria-hidden="true"><span class="icon">&#xefd8;</span></span>
+        <dt>有转速反馈</dt>
+        <dd><span id="rpm-count">—</span><span class="metric-unit" id="rpm-total"></span></dd>
+      </div>
+      <div class="metric">
+        <span class="metric-icon" aria-hidden="true"><span class="icon">&#xe429;</span></span>
+        <dt>主机接管</dt>
+        <dd><span id="host-count">—</span><span class="metric-unit">路</span></dd>
+      </div>
+    </dl>
+
+    <div class="workspace">
+      <section class="panel channel-panel" aria-labelledby="channel-heading">
+        <div class="panel-heading channel-heading">
+          <h2 id="channel-heading">风扇通道</h2>
+          <span id="channel-count" class="panel-detail"></span>
+        </div>
+        <div class="fans" id="fans" role="group" aria-label="选择风扇通道"></div>
+      </section>
+
+      <section class="panel editor-panel" aria-labelledby="editor-heading">
+        <div class="panel-heading editor-heading">
+          <div>
+            <h2 id="editor-heading">离线风扇曲线</h2>
+            <p><strong id="editor-fan">FAN 1</strong><span aria-hidden="true"> · </span><span id="sensor-name">STM32 芯片温度</span></p>
+          </div>
+          <span class="mode-chip" id="control-mode" hidden></span>
+        </div>
+
+        <div class="empty-state" id="curve-message" hidden>
+          <p id="curve-message-text" role="status"></p>
+          <button class="button tonal" id="retry-curve" type="button" hidden>
+            <span class="icon" aria-hidden="true">&#xe5d5;</span>重新读取
+          </button>
+        </div>
+
+        <div id="editor-body">
+          <figure class="curve-chart" aria-label="离线风扇曲线图">
+            <div class="chart-header">
+              <span>PWM (%)</span>
+              <span class="temperature-key" id="chart-temperature" hidden>
+                <span aria-hidden="true"></span>实时温度
+              </span>
+            </div>
+            <canvas id="curve-chart" role="img" aria-label="温度与 PWM 的关系图。曲线点可在下方查看和编辑。"></canvas>
+            <figcaption><span>STM32 温度 (°C)</span></figcaption>
+          </figure>
+
+          <form id="curve-form" novalidate>
+            <div class="point-toolbar">
+              <div class="point-heading">
+                <h3>曲线点</h3>
+                <span class="point-count" id="point-count"></span>
+              </div>
+              <button class="button outlined" id="add-point" type="button">
+                <span class="icon" aria-hidden="true">&#xe145;</span>添加点
+              </button>
+            </div>
+            <label class="sensor-picker" id="sensor-picker" hidden>
+              <span>温度传感器</span>
+              <select id="sensor-select"></select>
+            </label>
+            <div class="points" id="points"></div>
+            <p class="form-error" id="form-error" role="status" hidden></p>
+            <div class="save-bar">
+              <p id="save-note" class="save-note" aria-live="polite"></p>
+              <div class="save-actions">
+                <button class="button text-button" id="reset" type="button" disabled>撤销修改</button>
+                <button class="button filled" id="save" type="submit" disabled>
+                  <span class="icon" aria-hidden="true">&#xf0be;</span>
+                  <span id="save-label">保存演示曲线</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="snackbar" id="snackbar" role="status" hidden></div>
+
+  <template id="fan-template">
+    <button class="fan" type="button" aria-pressed="false">
+      <span class="fan-icon"><span class="icon" aria-hidden="true">&#xf168;</span></span>
+      <span class="fan-info"><span class="fan-name"></span><span class="fan-rpm"></span></span>
+      <span class="fan-pwm"></span>
+    </button>
+  </template>
+
+  <template id="point-template">
+    <div class="point">
+      <div class="point-header">
+        <span class="point-name"></span>
+        <button class="icon-button remove-point" type="button">
+          <span class="icon" aria-hidden="true">&#xe92e;</span>
+        </button>
+      </div>
+      <label class="number-field">
+        <span class="field-label">温度</span>
+        <input name="temp" type="number" inputmode="decimal" min="-3276.8" max="3276.7" step="0.1" required>
+        <span class="field-unit" aria-hidden="true">°C</span>
+      </label>
+      <label class="number-field">
+        <span class="field-label">PWM</span>
+        <input name="pwm" type="number" inputmode="decimal" min="0" max="100" step="0.1" required>
+        <span class="field-unit" aria-hidden="true">%</span>
+      </label>
+    </div>
+  </template>
+</body>
+</html>
