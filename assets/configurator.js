@@ -7,7 +7,9 @@ const ui = {
   connect: element("connect"),
   connectLabel: element("connect-label"),
   connectIcon: element("connect-icon"),
-  demo: element("demo"),
+  connectionEmpty: element("connection-empty"),
+  deviceOverview: element("device-overview"),
+  deviceWorkspace: element("device-workspace"),
   notice: element("notice"),
   noticeText: element("notice-text"),
   temperature: element("temperature"),
@@ -44,51 +46,9 @@ const ui = {
 const wholeNumber = new Intl.NumberFormat("zh-CN");
 const decimal = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 
-function sampleController() {
-  const temperature = 42.6;
-  const rpm = [1240, 978, 1160, 860, 1485, 0, 755, 0];
-  const curves = rpm.map((_, index) => ({
-    sensor: 0,
-    points: [
-      { temp: 30, pwm: 25 + index },
-      { temp: 45, pwm: 42 + index },
-      { temp: 60, pwm: 68 + index },
-      { temp: 80, pwm: 100 },
-    ],
-  }));
-  return {
-    info: { fanCount: rpm.length, sensorCount: 1, curvePointsMax: 4 },
-    readStatus() {
-      return {
-        temps: [temperature],
-        fans: curves.map(({ points }, index) => {
-          const host = index === 4;
-          const edge = points.findIndex(point => point.temp >= temperature);
-          let pwm = points.at(-1).pwm;
-          if (edge === 0) pwm = points[0].pwm;
-          if (edge > 0) {
-            const left = points[edge - 1];
-            const right = points[edge];
-            pwm = left.pwm + (right.pwm - left.pwm) * (temperature - left.temp) / (right.temp - left.temp);
-          }
-          return { rpm: rpm[index], pwm: host ? 62 : pwm, host };
-        }),
-      };
-    },
-    readCurve(fan) {
-      return structuredClone(curves[fan]);
-    },
-    saveCurve(fan, draft) {
-      curves[fan] = structuredClone(draft);
-      return this.readCurve(fan);
-    },
-  };
-}
-
-function createSession(controller, demo = false) {
+function createSession(controller) {
   return {
     controller,
-    demo,
     online: true,
     fan: 0,
     curves: new Map(),
@@ -99,8 +59,7 @@ function createSession(controller, demo = false) {
   };
 }
 
-const demoSession = createSession(sampleController(), true);
-let session = demoSession;
+let session;
 let lastDeviceSession;
 let connecting = false;
 let saving = false;
@@ -117,7 +76,7 @@ function sensorName(index) {
 }
 
 function curveEntry() {
-  return session.curves.get(session.fan);
+  return session?.curves.get(session.fan);
 }
 
 function notice(message = "") {
@@ -133,17 +92,15 @@ function snackbar(message) {
 }
 
 function renderConnection() {
-  const state = connecting ? "busy" : session.demo ? "demo" : session.online ? "connected" : "lost";
-  const labels = { busy: "连接处理中", demo: "演示模式", connected: "已连接", lost: "未连接" };
-  const canDisconnect = !session.demo && session.online;
+  const online = session?.online;
+  const state = connecting ? "busy" : online ? "connected" : "disconnected";
+  const labels = { busy: "连接处理中", connected: "已连接", disconnected: "未连接" };
 
   ui.connection.dataset.state = state;
   ui.connection.textContent = labels[state];
-  ui.connectLabel.textContent = canDisconnect ? "断开设备" : "连接设备";
-  ui.connectIcon.textContent = canDisconnect ? "\ue4fa" : "\ue1e0";
+  ui.connectLabel.textContent = online ? "断开设备" : "连接设备";
+  ui.connectIcon.textContent = online ? "\ue4fa" : "\ue1e0";
   ui.connect.disabled = connecting || saving;
-  ui.demo.hidden = session.online;
-  ui.demo.disabled = connecting || saving;
 }
 
 function renderStats() {
@@ -285,7 +242,7 @@ function updateForm() {
   ui.addPoint.disabled = locked || draft.points.length >= curvePointsMax;
   ui.reset.disabled = locked || !changed;
   ui.save.disabled = locked || !changed || Boolean(error);
-  ui.saveLabel.textContent = saving ? "正在保存…" : session.demo ? "保存演示曲线" : "保存到设备";
+  ui.saveLabel.textContent = saving ? "正在保存…" : "保存到设备";
   ui.formError.textContent = error || entry.writeError || "";
   ui.formError.hidden = !ui.formError.textContent;
   updateSaveNote();
@@ -333,7 +290,7 @@ function pollStatus(current) {
       }
       renderStats();
     }
-    if (isCurrent() && !current.demo) pollTimer = setTimeout(refresh, 1000);
+    if (isCurrent()) pollTimer = setTimeout(refresh, 1000);
   }
 
   void refresh();
@@ -341,6 +298,9 @@ function pollStatus(current) {
 
 function showSession(current) {
   session = current;
+  ui.connectionEmpty.hidden = true;
+  ui.deviceOverview.hidden = false;
+  ui.deviceWorkspace.hidden = false;
   renderConnection();
   renderChannels();
   renderEditor();
@@ -359,7 +319,7 @@ function markDisconnected() {
 
 ui.connect.addEventListener("click", async () => {
   if (connecting || saving) return;
-  if (!session.demo && session.online) {
+  if (session?.online) {
     const controller = session.controller;
     connecting = true;
     markDisconnected();
@@ -406,15 +366,10 @@ ui.connect.addEventListener("click", async () => {
 });
 
 navigator.hid?.addEventListener("disconnect", ({ device }) => {
-  if (session.online && session.controller.device === device) {
+  if (session?.online && session.controller.device === device) {
     markDisconnected();
     notice("USBreeze 已断开。重新连接后可继续操作。");
   }
-});
-
-ui.demo.addEventListener("click", () => {
-  notice();
-  showSession(demoSession);
 });
 
 element("dismiss-notice").addEventListener("click", () => notice());
@@ -499,7 +454,7 @@ ui.form.addEventListener("submit", async event => {
     entry.saved = saved;
     entry.draft = structuredClone(saved);
     if (current === session) {
-      snackbar(current.demo ? "演示曲线已保存" : "曲线已读回核对，设备已接收保存请求");
+      snackbar("曲线已读回核对，设备已接收保存请求");
       pollStatus(current);
     }
   } catch (error) {
@@ -510,10 +465,8 @@ ui.form.addEventListener("submit", async event => {
     renderConnection();
     renderStats();
     renderEditor();
-    if (current === session && current.demo) pollStatus(current);
   }
 });
 
 new ResizeObserver(renderChart).observe(ui.chart);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderChart);
-showSession(demoSession);

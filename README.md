@@ -39,7 +39,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 2. Plug in USBreeze, select **Connect device (连接设备)**, and choose the controller in the browser's device picker.
 3. Select a fan, edit its temperature and PWM points, and choose **Save to device (保存到设备)**. The page checks the curve by reading it back before requesting a Flash save.
 
-The page opens in demo mode with sample curves. Device curves use the STM32's internal temperature and take effect when the device controls the fan. If FanControl is updating the same controller while the page is reading reports, close FanControl and reconnect.
+Device curves use the STM32's internal temperature and take effect when the device controls the fan. If FanControl is updating the same controller while the page is reading reports, close FanControl and reconnect.
 
 Use the firmware from this branch for complete HID0 feature responses. See the [firmware README](Firmware/README.md#usbreeze-webhid-interface) for the configuration interface and report sizes. To verify Flash persistence, power-cycle the board and read the curve again.
 
