@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="读取 USBreeze 风扇状态并设置离线调速曲线。">
   <title>USBreeze · 风扇设置</title>
-  <link rel="stylesheet" href="./assets/configurator.css">
-  <script src="./assets/configurator.js" type="module"></script>
+  <link rel="stylesheet" href="./assets/configurator.css?v=2">
+  <script src="./assets/configurator.js?v=2" type="module"></script>
 </head>
 <body>
   <header class="app-bar">
@@ -17,7 +17,7 @@
         <span>USBreeze</span>
       </div>
       <div class="connection-actions">
-        <span class="connection-chip" id="connection-state" data-state="demo" role="status">演示模式</span>
+        <span class="connection-chip" id="connection-state" data-state="disconnected" role="status">未连接</span>
         <button class="button filled" id="connect" type="button">
           <span class="icon" id="connect-icon" aria-hidden="true">&#xe1e0;</span>
           <span id="connect-label">连接设备</span>
@@ -30,9 +30,6 @@
     <div class="page-heading">
       <h1>风扇设置</h1>
       <p>查看转速和温度，配置设备离线运行时的调速曲线。</p>
-      <button class="button tonal" type="button" id="demo" hidden>
-        <span class="icon" aria-hidden="true">&#xe1c4;</span>进入演示
-      </button>
     </div>
 
     <div class="notice" id="notice" hidden>
@@ -43,7 +40,13 @@
       </button>
     </div>
 
-    <dl class="metrics" aria-label="设备状态">
+    <section class="panel empty-state connection-empty" id="connection-empty" aria-labelledby="connection-heading">
+      <span class="icon connection-empty-icon" aria-hidden="true">&#xe1e0;</span>
+      <h2 id="connection-heading">连接 USBreeze</h2>
+      <p>插入设备后，点击「连接设备」，然后在浏览器中选中 USBreeze。</p>
+    </section>
+
+    <dl class="metrics" id="device-overview" aria-label="设备状态" hidden>
       <div class="metric temperature-metric">
         <span class="metric-icon" aria-hidden="true"><span class="icon">&#xe1ff;</span></span>
         <dt>芯片温度</dt>
@@ -61,7 +64,7 @@
       </div>
     </dl>
 
-    <div class="workspace">
+    <div class="workspace" id="device-workspace" hidden>
       <section class="panel channel-panel" aria-labelledby="channel-heading">
         <div class="panel-heading channel-heading">
           <h2 id="channel-heading">风扇通道</h2>
@@ -120,7 +123,7 @@
                 <button class="button text-button" id="reset" type="button" disabled>撤销修改</button>
                 <button class="button filled" id="save" type="submit" disabled>
                   <span class="icon" aria-hidden="true">&#xf0be;</span>
-                  <span id="save-label">保存演示曲线</span>
+                  <span id="save-label">保存到设备</span>
                 </button>
               </div>
             </div>
