@@ -125,19 +125,19 @@ Please configure these values in following files:
 // HID Interface String
 #define USBD_HID0_STR_DESC                        L"USBreeze_HID_Fan"
 // Number of Input Reports
-#define USBD_HID0_IN_REPORT_NUM                   3
+#define USBD_HID0_IN_REPORT_NUM                   0
 // Number of Output Reports
-#define USBD_HID0_OUT_REPORT_NUM                  3
+#define USBD_HID0_OUT_REPORT_NUM                  0
 // Maximum Input Report Size (in bytes)
 #define USBD_HID0_IN_REPORT_MAX_SZ                33
 // Maximum Output Report Size (in bytes)
 #define USBD_HID0_OUT_REPORT_MAX_SZ               33
 // Maximum Feature Report Size (in bytes)
-#define USBD_HID0_FEAT_REPORT_MAX_SZ              9
+#define USBD_HID0_FEAT_REPORT_MAX_SZ              20
 // Use User Provided HID Report Descriptor
 #define USBD_HID0_USER_REPORT_DESCRIPTOR          1
 // User Provided HID Report Descriptor Size (in bytes)
-#define USBD_HID0_USER_REPORT_DESCRIPTOR_SIZE     75
+#define USBD_HID0_USER_REPORT_DESCRIPTOR_SIZE     388
 ```
 
 - USB -> USBD_Config_HID_1.h
@@ -223,3 +223,18 @@ Please configure these values in following files:
 // User Provided HID Report Descriptor Size (in bytes)
 #define USBD_HID0_USER_REPORT_DESCRIPTOR_SIZE     308
 ```
+
+## USBreeze WebHID interface
+
+The browser configurator uses HID0 with VID `0x1D50`, PID `0x6193`, usage page `0xFF60`, and usage `0x01`. Use the [current report descriptor](Src/USBD_User_HID_0.c) and the [fan report handlers](Src/HostCommWarpperFan.c) when building or decoding reports.
+
+| Feature report | Payload bytes | Data |
+| --- | ---: | --- |
+| `0x01` | 15 | Fan and sensor counts, PWM scale, and maximum curve points |
+| `0x02` | 18 | Up to four 32-bit RPM values |
+| `0x03` | 18 | Up to eight signed 16-bit temperatures in tenths of a degree Celsius |
+| `0x04` | 18 | Up to eight 16-bit fan control values. Bit 15 is the host override flag. |
+| `0x05` | 4 | Fan ID, operation flags, active point count, and sensor ID |
+| `0x06` | 19 | Fan ID, point offset, packet count, and four pairs of 16-bit temperature and PWM values |
+
+Multi-byte values are little-endian. PWM uses the scale from `0x01` (0–1000 for 0–100% in the current firmware). Curve temperatures are in tenths of a degree Celsius. Include the one-byte Report ID when sizing the firmware's feature buffer. WebHID takes the Report ID separately when sending a feature report.

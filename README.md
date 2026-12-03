@@ -17,13 +17,31 @@ A STM32F103-based USB PWM fan controller for PCs with RGB/ARGB lighting support 
 - The **USBreeze board**
 - Any **STM32F103 (C6T6 or above)** dev board
 
-Please refer [Hardware Readme](Hardware/README.md) for pinouts and more info.
+See the [hardware README](Hardware/Readme.md) for pinouts and board details.
 
 ## Firmware
 - **Toolchain/IDE**: Keil MDK-ARM v5.30.0.0
 - **How to build**: See [Firmware Readme](Firmware/README.md)
 
 ## Using USBreeze
+
+### Browser Configuration
+
+The `web-configurator` branch includes a responsive Material Design 3 settings page at the repository root. It uses WebHID to read RPM, PWM, and the STM32's internal temperature, and to edit and save a fan's offline curve.
+
+From the root of this branch, serve the static files locally:
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+1. Open `http://localhost:3000/` in desktop Chrome or Edge. Use HTTPS if hosting the page remotely.
+2. Plug in USBreeze, select **Connect device (连接设备)**, and choose the controller in the browser's USB device prompt.
+3. Select a fan, edit its temperature and PWM points, and choose **Save to device (保存到设备)**. The page checks the curve by reading it back before requesting a Flash save.
+
+The demo lets you try the editor with sample curves. Device curves use the STM32's internal temperature and take effect when the device controls the fan. If FanControl is updating the same controller while the page is reading reports, close FanControl and reconnect.
+
+See the [firmware README](Firmware/README.md#usbreeze-webhid-interface) for the configuration HID interface and supported report sizes.
 
 ### Lighting Control
 
@@ -48,7 +66,7 @@ Install both FanControl and [FanControl.USBreeze](https://github.com/mr258876/Fa
 
 #### Offline Fan Curve Configurations
 
-- TODO
+Use the [browser configuration page](#browser-configuration) to set the offline curve for each PWM fan channel.
 
 ## License
 
