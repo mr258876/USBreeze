@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="读取 USBreeze 风扇状态并设置离线调速曲线。">
   <title>USBreeze · 风扇设置</title>
-  <link rel="stylesheet" href="./assets/configurator.css?v=2">
-  <script src="./assets/configurator.js?v=2" type="module"></script>
+  <link rel="stylesheet" href="./assets/configurator.css?v=3">
+  <script src="./assets/configurator.js?v=3" type="module"></script>
 </head>
 <body>
   <header class="app-bar">
@@ -97,8 +97,14 @@
                 <span aria-hidden="true"></span>实时温度
               </span>
             </div>
-            <canvas id="curve-chart" role="img" aria-label="温度与 PWM 的关系图。曲线点可在下方查看和编辑。"></canvas>
-            <figcaption><span>STM32 温度 (°C)</span></figcaption>
+            <div class="curve-plot">
+              <canvas id="curve-chart" role="img" aria-label="温度与 PWM 的关系图。曲线点可在下方查看和编辑。"></canvas>
+              <div class="curve-handles" id="curve-handles" aria-hidden="true"></div>
+            </div>
+            <figcaption>
+              <span id="chart-drag-hint" hidden>拖动曲线点调整温度和 PWM</span>
+              <span class="chart-x-label">STM32 温度 (°C)</span>
+            </figcaption>
           </figure>
 
           <form id="curve-form" novalidate>

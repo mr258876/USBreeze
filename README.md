@@ -37,7 +37,7 @@ python3 -m http.server 3000 --bind 127.0.0.1
 
 1. Open `http://localhost:3000/` in desktop Chrome or Edge. Use HTTPS if hosting the page remotely.
 2. Plug in USBreeze, select **Connect device (连接设备)**, and choose the controller in the browser's device picker.
-3. Select a fan, edit its temperature and PWM points, and choose **Save to device (保存到设备)**. The page checks the curve by reading it back before requesting a Flash save.
+3. Select a fan, drag its curve points or edit their temperature and PWM fields, and choose **Save to device (保存到设备)**. The page checks the curve by reading it back before requesting a Flash save.
 
 Device curves use the STM32's internal temperature and take effect when the device controls the fan. If FanControl is updating the same controller while the page is reading reports, close FanControl and reconnect.
 
