@@ -1,5 +1,5 @@
 import { connectUsbreeze, CurveChangedError, sameCurve } from "./usbreeze-hid.js";
-import { drawCurve } from "./curve-chart.js";
+import { createCurveChart } from "./curve-chart.js?v=3";
 
 const element = id => document.getElementById(id);
 const ui = {
@@ -27,6 +27,8 @@ const ui = {
   retryCurve: element("retry-curve"),
   editorBody: element("editor-body"),
   chart: element("curve-chart"),
+  chartHandles: element("curve-handles"),
+  chartDragHint: element("chart-drag-hint"),
   chartTemperature: element("chart-temperature"),
   form: element("curve-form"),
   pointCount: element("point-count"),
@@ -65,6 +67,7 @@ let connecting = false;
 let saving = false;
 let pollTimer;
 let snackbarTimer;
+const renderCurve = createCurveChart(ui.chart, ui.chartHandles, changeDraftPoint);
 
 function fanName(index) {
   return "FAN " + (index + 1);
@@ -142,14 +145,32 @@ function renderChannels() {
 
 function renderChart() {
   const entry = curveEntry();
-  if (!entry || ui.editorBody.hidden) return;
+  if (!entry || ui.editorBody.hidden) {
+    renderCurve([], null, false);
+    return;
+  }
   const points = entry.draft.points;
   const ordered = points.every(({ temp, pwm }, index) =>
-    Number.isFinite(temp) && Number.isFinite(pwm) && pwm >= 0 && pwm <= 100
+    Number.isFinite(temp) && temp >= -3276.8 && temp <= 3276.7
+    && Number.isFinite(pwm) && pwm >= 0 && pwm <= 100
     && (index === 0 || temp > points[index - 1].temp));
   const temp = session.online ? session.status?.temps[entry.draft.sensor] : null;
+  const canDrag = ordered && points.length > 0 && session.online && !connecting && !saving;
   ui.chartTemperature.hidden = !Number.isFinite(temp);
-  drawCurve(ui.chart, ordered ? points : [], temp);
+  ui.chartDragHint.hidden = !canDrag;
+  renderCurve(ordered ? points : [], temp, canDrag);
+}
+
+function changeDraftPoint(index, temp, pwm) {
+  const entry = curveEntry();
+  const point = entry.draft.points[index];
+  point.temp = temp;
+  point.pwm = pwm;
+  entry.writeError = "";
+  const card = ui.points.children[index];
+  card.querySelector('input[name="temp"]').value = temp;
+  card.querySelector('input[name="pwm"]').value = pwm;
+  updateForm();
 }
 
 function renderEditor() {
@@ -164,6 +185,7 @@ function renderEditor() {
     const error = session.readErrors.get(session.fan);
     ui.curveMessageText.textContent = error || (session.online ? "正在读取风扇曲线…" : "连接设备以读取这路风扇的曲线。");
     ui.retryCurve.hidden = !error || !session.online;
+    renderChart();
     return;
   }
 
