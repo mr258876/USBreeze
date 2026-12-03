@@ -239,30 +239,30 @@ int32_t USBD_HID0_GetReport(uint8_t rtype, uint8_t req, uint8_t rid, uint8_t *bu
     return 0;
 
   case HID_REPORT_FEATURE:
-    // The first byte of data is report ID
+    // The returned length includes the report ID in the first byte.
     buf[0] = rid;
     buf++;
 
     switch (rid)
     {
     case FAN_INFO_REPORT_ID:
-      return Fan_Control_Get_Info_Report(buf);
+      return Fan_Control_Get_Info_Report(buf) + 1;
     case FAN_PWM_REPORT_ID:
-      return Fan_Control_Get_RPM_Report(buf);
+      return Fan_Control_Get_RPM_Report(buf) + 1;
     case FAN_TEMP_SENSOR_REPORT_ID:
-      return Fan_Control_Get_Temp_Report(buf);
+      return Fan_Control_Get_Temp_Report(buf) + 1;
     case FAN_HOST_OVERRIDE_REPORT:
-      return Fan_Control_Get_Control_Report(buf);
+      return Fan_Control_Get_Control_Report(buf) + 1;
     case FAN_CURVE_CFG_REPORT:
-      return Fan_Control_Get_Curve_Cfg_Report(buf);
+      return Fan_Control_Get_Curve_Cfg_Report(buf) + 1;
     case FAN_CURVE_POINTS_REPORT:
-      return Fan_Control_Get_Curve_Point_Report(buf);
+      return Fan_Control_Get_Curve_Point_Report(buf) + 1;
     case RGB_CONFIG_INFO_REPORT_ID:
-      return RGB_Config_Get_Info_Report(buf);
+      return RGB_Config_Get_Info_Report(buf) + 1;
     case RGB_CONFIG_HID_CHANNEL_MAP_REPORT_ID:
-      return RGB_Config_Get_Hid_Channel_Map_Report(buf);
+      return RGB_Config_Get_Hid_Channel_Map_Report(buf) + 1;
     case RGB_CONFIG_PHY_CHANNEL_MAP_REPORT_ID:
-      return RGB_Config_Get_Phy_Channel_Map_Report(buf);
+      return RGB_Config_Get_Phy_Channel_Map_Report(buf) + 1;
 
     default:
       break;
